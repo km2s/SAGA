@@ -118,6 +118,7 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
   - (b) Preview da Vercel com falha. **[inferência]** O motivo é o mesmo `NEXTAUTH_SECRET` do Preview (R15). Não li o log deste deploy.
   - Nenhum dos dois se resolve com código. Depende da Karine regularizar a cobrança do GitHub ou corrigir a configuração do Preview.
 - 2026-12-10 18:32 UTC — Karine fez o merge do PR #3 (commit `412fb4e` na `main`). A assinatura do PR foi encerrada e o check-in agendado, cancelado. O deploy de produção na Vercel começou. O check da Railway (`natural-truth - bot`) diz "No deployment needed": o bot não foi afetado.
+- 2026-12-10 — Karine rodou os `ALTER TABLE` no SQL Editor e mandou prints do Table Editor. No print, o tooltip da tabela `Digitando` diz "This table can be accessed via the Data API but no RLS policies exist so no data will be returned": o RLS está ligado e sem políticas, que é o estado esperado. Pedi para ela rodar a consulta de `relrowsecurity` para confirmar todas as tabelas. O deploy de produção do `412fb4e` continuava pendente na Vercel.
 
 ## Decisões e descobertas
 - Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
