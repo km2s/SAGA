@@ -89,6 +89,12 @@ e do histórico do git. Cada item foi conferido no código; a evidência vem com
 - `components/screens/painel/vals.ts:173`: `TODO(api): PATCH .../notes/[noteId]`, mas a rota já existe (`app/api/campaigns/[id]/notes/[noteId]/route.ts:6`).
 - `docs/design-pendente.md` inteiro (ver abaixo).
 
+## I. Visual
+
+| # | Pendência | Evidência |
+|---|---|---|
+| I1 | **Fontes do redesign podem não carregar.** Os `@import` do Google Fonts (IM Fell English, Geist, Geist Mono, UnifrakturMaguntia etc.) estão depois dos `@tailwind`; `@import` depois de outras regras é ignorado pelo navegador. Visto no `next dev` local (descoberto na tarefa 002): as telas caíram para serif genérica. **[inferência]** o build de produção tem o mesmo problema; verificar abrindo o site e conferindo a fonte do título no DevTools | `apps/web/src/app/globals.css:1-6` |
+
 ## Já feito (constava como pendente em `design-pendente.md`)
 
 Confirmado pelo `git log`, entre 2026-11-08 e 2026-11-09:
