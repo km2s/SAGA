@@ -18,7 +18,7 @@ Base para qualquer mudança futura: os padrões de `02-arquitetura.md` viram a r
 
 ## Subtarefas
 - [x] 0. Levantar o que falta fazer, verificado no código → `docs/ai/analise/00-pendencias.md`
-- [ ] 1. Objetivo do sistema → `docs/ai/analise/01-objetivo.md` (2.1)
+- [x] 1. Objetivo do sistema → `docs/ai/analise/01-objetivo.md` (2.1)
 - [ ] 2. Arquitetura e padrões → `docs/ai/analise/02-arquitetura.md` (2.2)
 - [ ] 3. Dependências → `docs/ai/analise/03-dependencias.md` (2.3)
 
@@ -28,6 +28,8 @@ Os três documentos existem, com evidência `caminho:linha` em todo fato e **[in
 ## Progresso
 - 2026-12-10 17:34 — tarefa criada.
 - 2026-12-10 17:34 — subtarefa 0 concluída: `docs/ai/analise/00-pendencias.md`. Descoberta: `docs/design-pendente.md` está desatualizado (o git log mostra quase tudo entregue em 08–09/11).
+
+- 2026-12-10 18:40 — subtarefa 1 concluída: `docs/ai/analise/01-objetivo.md` (12 domínios, 7 fluxos, regras de negócio tiradas do schema e das rotas, 6 perguntas em aberto). Não há testes no repositório para servir de fonte de regras.
 
 ## Decisões e descobertas
 - `.npmrc` e `.env.example` existem na raiz e **não foram lidos** (regra 1.1).
