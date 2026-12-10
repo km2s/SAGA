@@ -20,7 +20,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const system = await authorizeOwner(params.id, session.user.discordId)
   if (!system) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const body = await req.json() as { name?: string; defaultDie?: string; description?: string; sigla?: string; minimo?: number; maximo?: number; tipo?: string; base?: string; order?: number }
+  const body = await req.json().catch(() => ({})) as { name?: string; defaultDie?: string; description?: string; sigla?: string; minimo?: number; maximo?: number; tipo?: string; base?: string; order?: number }
   if (!body.name?.trim()) return NextResponse.json({ error: 'Nome obrigatório' }, { status: 400 })
 
   // Sigla (até 4), faixa e tipo (Criar Sistema). Mesmo nome no sistema atualiza (os copiados de outros sistemas).
@@ -57,7 +57,7 @@ export async function DELETE(req: NextRequest, { params }: { params: { id: strin
   const system = await authorizeOwner(params.id, session.user.discordId)
   if (!system) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const { attributeId } = await req.json() as { attributeId?: string }
+  const { attributeId } = await req.json().catch(() => ({})) as { attributeId?: string }
   if (!attributeId) return NextResponse.json({ error: 'attributeId obrigatório' }, { status: 400 })
 
   // Atributo usado por fichas não sai: apagar levaria os valores dos jogadores junto.

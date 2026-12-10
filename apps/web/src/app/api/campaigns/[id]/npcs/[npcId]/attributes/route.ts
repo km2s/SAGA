@@ -20,7 +20,7 @@ export async function POST(req: Request, { params }: { params: { id: string; npc
   const npc = await prisma.nPC.findFirst({ where: { id: params.npcId, campaignId: params.id } }).catch(() => null)
   if (!npc) return NextResponse.json({ error: 'NPC not found' }, { status: 404 })
 
-  const body = await req.json() as { name?: string; value?: number; defaultDie?: string }
+  const body = await req.json().catch(() => ({})) as { name?: string; value?: number; defaultDie?: string }
   if (!body.name?.trim()) return NextResponse.json({ error: 'Nome do atributo obrigatório' }, { status: 400 })
   if (body.value === undefined) return NextResponse.json({ error: 'Valor obrigatório' }, { status: 400 })
 
@@ -61,7 +61,7 @@ export async function DELETE(req: Request, { params }: { params: { id: string; n
   const gm = await requireGM(params.id, session.user.discordId)
   if (!gm) return NextResponse.json({ error: 'GM only' }, { status: 403 })
 
-  const body = await req.json() as { npcAttributeId?: string }
+  const body = await req.json().catch(() => ({})) as { npcAttributeId?: string }
   if (!body.npcAttributeId) return NextResponse.json({ error: 'npcAttributeId obrigatório' }, { status: 400 })
 
   await prisma.nPCAttribute.delete({ where: { id: body.npcAttributeId } }).catch(() => null)

@@ -27,10 +27,12 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json()
+  const body = await req.json().catch(() => ({}))
   const { name, description, theme, systemName, campaignType, isOpen, maxSlots, contentTone, playStyle, sessionFrequency, minExperience, addToSystems, systemCategory, systemDescription, customSystemName } = body
 
-  if (!name) return NextResponse.json({ error: 'Nome obrigatório' }, { status: 400 })
+  // Texto de até 100 caracteres, como no PATCH (campaigns/[id]). Mínimo de 1, porque a Nova Campanha aceita nome de uma letra.
+  const nome = typeof name === 'string' ? name.trim().slice(0, 100) : ''
+  if (!nome) return NextResponse.json({ error: 'Nome obrigatório' }, { status: 400 })
 
   const user = await prisma.user.findUnique({ where: { discordId: session.user.discordId } })
   if (!user) return NextResponse.json({ error: 'User not found' }, { status: 404 })
@@ -66,9 +68,9 @@ export async function POST(req: Request) {
 
   const campaign = await prisma.campaign.create({
     data: {
-      name,
+      name: nome,
       description: typeof description === 'string' ? description.trim().slice(0, 2000) : null,
-      theme,
+      theme: typeof theme === 'string' ? theme.trim().slice(0, 100) || null : null,
       systemId: system?.id ?? null,
       campaignType: campaignType === 'oneshot' ? 'oneshot' : 'campaign',
       contentTone: typeof contentTone === 'string' ? contentTone : null,

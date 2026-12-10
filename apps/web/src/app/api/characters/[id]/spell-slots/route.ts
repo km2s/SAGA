@@ -22,7 +22,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as { level: number; total?: number; used?: number }
+  const body = await req.json().catch(() => ({})) as { level: number; total?: number; used?: number }
   if (body.level === undefined || body.level < 0 || body.level > 9) {
     return NextResponse.json({ error: 'Nível inválido (0-9)' }, { status: 400 })
   }

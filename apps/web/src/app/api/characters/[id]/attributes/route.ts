@@ -7,7 +7,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     name?: string
     value?: number
     defaultDie?: string
@@ -126,7 +126,7 @@ export async function DELETE(req: Request, { params }: { params: { id: string } 
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as { charAttributeId?: string }
+  const body = await req.json().catch(() => ({})) as { charAttributeId?: string }
   if (!body.charAttributeId) return NextResponse.json({ error: 'charAttributeId obrigatório' }, { status: 400 })
 
   // ── Try CharacterSheet path ────────────────────────────────────────────────

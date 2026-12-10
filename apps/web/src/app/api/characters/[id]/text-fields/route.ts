@@ -22,7 +22,7 @@ export async function POST(req: NextRequest, { params }: { params: { id: string 
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as { key?: string; label?: string; value?: string; order?: number }
+  const body = await req.json().catch(() => ({})) as { key?: string; label?: string; value?: string; order?: number }
   if (!body.key?.trim()) return NextResponse.json({ error: 'key obrigatório' }, { status: 400 })
 
   // Try CharacterSheet first

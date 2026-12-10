@@ -23,7 +23,7 @@ export async function POST(req: Request, { params }: { params: { id: string } })
   }).catch(() => null)
   if (!gmMember) return NextResponse.json({ error: 'GM only' }, { status: 403 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     name?: string; description?: string; imageUrl?: string; type?: string
     race?: string; class?: string; level?: number; hp?: number; maxHp?: number
     isPublic?: boolean; linkedMemberId?: string; templateSystemIds?: string[]

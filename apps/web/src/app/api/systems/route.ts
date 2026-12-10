@@ -570,7 +570,7 @@ export async function POST(req: Request) {
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     name?: string; description?: string; imageUrl?: string; category?: string
     copyFromSystemIds?: string[]
     // Criar Sistema: mecânica, dado base, recursos e o resto da configuração.

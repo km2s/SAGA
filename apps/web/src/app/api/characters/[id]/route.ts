@@ -75,7 +75,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   })
   if (!isMine && !isGM) return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     hp?: number; maxHp?: number; level?: number; isPublic?: boolean; imageUrl?: string | null
     name?: string; race?: string | null; class?: string | null
     // Barras de recurso além da vida: {chave: {current, max}}, mescladas com as gravadas

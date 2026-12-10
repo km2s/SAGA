@@ -36,7 +36,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   const session = await getServerSession(authOptions)
   if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     name?: string; attackBonus?: string; damage?: string
     damageType?: string; range?: string; properties?: string
   }

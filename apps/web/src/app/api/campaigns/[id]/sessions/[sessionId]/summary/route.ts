@@ -20,7 +20,7 @@ export async function POST(
   })
   if (!sessionRecord) return NextResponse.json({ error: 'Sessão não encontrada' }, { status: 404 })
 
-  const body = await req.json() as { content?: string }
+  const body = await req.json().catch(() => ({})) as { content?: string }
   if (!body.content?.trim()) return NextResponse.json({ error: 'Conteúdo obrigatório' }, { status: 400 })
 
   const summary = await prisma.sessionSummary.upsert({

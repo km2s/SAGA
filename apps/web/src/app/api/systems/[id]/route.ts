@@ -28,7 +28,7 @@ export async function PATCH(req: NextRequest, { params }: { params: { id: string
   if (system.isPreset || system.creator?.discordId !== session.user.discordId)
     return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
 
-  const body = await req.json() as {
+  const body = await req.json().catch(() => ({})) as {
     name?: string; description?: string; imageUrl?: string; category?: string
   }
 
