@@ -113,6 +113,10 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
 - 2026-12-10 20:25 — subtarefa 3: commit `d1877e7` enviado para `origin/claude/rls-tabelas-1796927288`; `git diff --stat origin/main` mostra 1 arquivo. Sem PR. **[inferência]** O push dispara um Preview na Vercel, que deve falhar pelo `NEXTAUTH_SECRET` do Preview (R15), sem relação com a migração.
 - 2026-12-10 20:26 — subtarefa 4: `docs/ai/analise/02-arquitetura.md` atualizado (R2 confirmado no banco; regra de RLS na seção 7).
 - 2026-12-10 20:32 — a pedido da Karine ("Abrir PR do RLS"), aberto o PR https://github.com/km2s/SAGA/pull/3 (`claude/rls-tabelas-1796927288` → `main`, 1 arquivo). A subtarefa 5 fica para depois do merge e do deploy.
+- 2026-12-10 18:35 UTC — acompanhando o PR #3. Os 2 checks vermelhos não vêm desta mudança:
+  - (a) `Security Checks` (GitHub Actions): o job nem começou. A anotação diz "The job was not started because your account is locked due to a billing issue". A mesma anotação aparece no último run da `main` (`5b89569`, 2026-11-10).
+  - (b) Preview da Vercel com falha. **[inferência]** O motivo é o mesmo `NEXTAUTH_SECRET` do Preview (R15). Não li o log deste deploy.
+  - Nenhum dos dois se resolve com código. Depende da Karine regularizar a cobrança do GitHub ou corrigir a configuração do Preview.
 
 ## Decisões e descobertas
 - Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
