@@ -84,7 +84,7 @@ flowchart LR
   DB --> PG[(Supabase Postgres)]
   ST --> SS[(Supabase Storage<br/>saga-uploads)]
   DN --> DAPI[Discord API]
-  subgraph Bot["apps/bot (host não declarado)"]
+  subgraph Bot["apps/bot (Railway, configurada fora do repo)"]
     BC[comandos / e +] --> DB2[database]
     LB[lembretes a cada 5 min] --> DB2
   end

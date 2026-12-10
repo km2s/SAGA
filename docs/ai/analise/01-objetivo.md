@@ -97,7 +97,7 @@ Não há testes automatizados no repositório; nenhum arquivo `*.test.*` ou `*.s
 
 ## Perguntas em aberto
 
-1. **Onde o bot roda?** Não há Dockerfile, Procfile nem configuração de deploy para `apps/bot`; só o web tem `vercel.json`. O bot precisa de um processo sempre ligado: ele usa `client.login` (`apps/bot/src/index.ts:74`) e um `setInterval` (`lembretes.ts:43`).
+1. **Onde o bot roda?** Não há Dockerfile, Procfile nem configuração de deploy para `apps/bot`; só o web tem `vercel.json`. O bot precisa de um processo sempre ligado: ele usa `client.login` (`apps/bot/src/index.ts:74`) e um `setInterval` (`lembretes.ts:43`). **Resposta parcial (2026-12-10):** o status do commit `412fb4e` no GitHub traz um check `natural-truth - bot` da Railway com a mensagem "No deployment needed - watched paths not modified". Então o bot é publicado na Railway, que só refaz o deploy quando mudam os caminhos que ela observa. A configuração fica no painel da Railway, não no repositório.
 2. **27 ou 29 sistemas?** A landing diz "Modelos para 27 sistemas" (`components/screens/landing/vals.ts:18`, `:38`), mas o seed tem 29 sistemas mais "Personalizado" (`lib/systems-seed.ts:6`). Qual número vale?
 3. **A Mesa antiga ainda é usada?** Ela fica em `?antiga=1` "por um tempo, como reserva" (`app/(app)/campaign/[id]/mesa/page.tsx:108-109`). Há prazo para remover?
 4. **Bot e site no mesmo servidor do Discord.** A campanha liga a um servidor do Discord por `guildId` (`schema.prisma:50`). Esse vínculo só é criado pelo bot (`/campanha registrar`, `apps/bot/src/commands/campanha/index.ts:51-91`), e `getCampaignByGuild` devolve a campanha mais recente do servidor (`apps/bot/src/lib/permissions.ts:11-17`). Um servidor com várias campanhas é um caso previsto?
