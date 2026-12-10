@@ -108,7 +108,7 @@ rpg-bot/
 
 ### Pré-requisitos
 - Node.js 18+
-- pnpm 8+
+- pnpm 10 (a versão exata está em `packageManager`, no `package.json`)
 - Conta Supabase (PostgreSQL)
 - Aplicação Discord OAuth configurada
 

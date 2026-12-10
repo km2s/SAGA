@@ -2,6 +2,7 @@
   "name": "saga",
   "version": "0.0.1",
   "private": true,
+  "packageManager": "pnpm@10.28.0",
   "scripts": {
     "bot": "pnpm --filter bot dev",
     "web": "pnpm --filter web dev",
