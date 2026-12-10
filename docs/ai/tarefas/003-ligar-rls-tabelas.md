@@ -1,6 +1,6 @@
 # 003 — Ligar o RLS nas 11 tabelas que estão sem
 
-Status: em-andamento
+Status: concluído
 Criado: 2026-12-10 · Atualizado: 2026-12-10
 
 ## O que é
@@ -86,7 +86,7 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
 - [x] 2. Criar a migração `20261210120000_enable_rls_remaining_tables/migration.sql`
 - [x] 3. Commit e push da branch (sem PR, a não ser que você peça)
 - [x] 4. Atualizar `02-arquitetura.md` (R2 confirmado; regra "tabela nova liga RLS") na branch de trabalho
-- [ ] 5. Depois do deploy em produção: conferir o resultado com você
+- [x] 5. Depois do deploy em produção: conferir o resultado com você
 
 ## Critério de pronto
 1. **Antes do merge:** a branch nova tem só o arquivo da migração.
@@ -121,6 +121,7 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
 - 2026-12-10 — Karine rodou os `ALTER TABLE` no SQL Editor e mandou prints do Table Editor. No print, o tooltip da tabela `Digitando` diz "This table can be accessed via the Data API but no RLS policies exist so no data will be returned": o RLS está ligado e sem políticas, que é o estado esperado. Pedi para ela rodar a consulta de `relrowsecurity` para confirmar todas as tabelas. O deploy de produção do `412fb4e` continuava pendente na Vercel.
 - 2026-12-10 — subtarefa 5, parte 1: a Karine rodou a consulta de `relrowsecurity` de novo e as 32 tabelas do `public` estão com `true`. O deploy de produção do `412fb4e` terminou na Vercel com sucesso ("Deployment has completed"). Falta a parte 2: ver no log do build a linha da migração `20261210120000_enable_rls_remaining_tables` e testar rapidamente as telas.
 - 2026-12-10 — subtarefa 5, parte 2: no log do build de produção do `412fb4e` que a Karine colou, "26 migrations found", "Applying migration `20261210120000_enable_rls_remaining_tables`" e "All migrations have been successfully applied" (15:33:31). Depois disso o `next build` terminou e o deploy foi concluído. Falta só o teste rápido das telas.
+- 2026-12-10 — subtarefa 5 concluída: a Karine testou o site em produção ("Tudo funcionando"). Tarefa concluída. Resultado: RLS ligado nas 32 tabelas, migração registrada no histórico do Prisma, nada quebrou no app nem no bot.
 
 ## Decisões e descobertas
 - Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
