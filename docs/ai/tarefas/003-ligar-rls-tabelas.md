@@ -1,0 +1,113 @@
+# 003 — Ligar o RLS nas 11 tabelas que estão sem
+
+Status: planejado
+Criado: 2026-12-10 · Atualizado: 2026-12-10
+
+## O que é
+**Achado R2 de `docs/ai/analise/02-arquitetura.md`, agora confirmado no banco de produção.** A Karine rodou em 2026-12-10, no SQL Editor do Supabase, a consulta `pg_class.relrowsecurity` do schema `public`. Resultado: **11 tabelas com RLS desligado**.
+
+| Tabela | O que guarda | Peso se vazar |
+|---|---|---|
+| `Mensagem` | Mensagens do canal da campanha, **conversas diretas** e sussurros selados (`schema.prisma:562-580`) | Alto: conteúdo privado entre usuários |
+| `Dispositivo` | Nome do navegador e sistema, local aproximado e horários de login de cada usuário (`schema.prisma:595-607`) | Alto: dado pessoal; quem pode gravar também pode "reabrir" uma sessão encerrada (`lib/auth.ts:40-41`) |
+| `CampaignApplication` | Inscrições, com o texto escrito pelo jogador (`schema.prisma:122-136`) | Médio |
+| `Leitura`, `Digitando` | Até quando cada um leu cada conversa; quem está escrevendo (`schema.prisma:583-592`, `:610-618`) | Médio: metadados de conversa |
+| `Mapa` | Mapas, tokens e **névoa de guerra** (`schema.prisma:541-559`) | Médio: o jogador poderia ver o que o mestre escondeu |
+| `SessaoAgendada`, `Fio` | Agenda e anotações do mestre (`schema.prisma:91-120`) | Baixo a médio |
+| `NPCWeapon`, `NPCSpellSlot` | Ficha dos NPCs (`schema.prisma:384-411`) | Baixo |
+| `_prisma_migrations` | Histórico das migrações | Médio: alguém que pudesse gravar aqui atrapalharia os próximos deploys |
+
+**Por que é um risco.**
+- No Supabase, as tabelas do schema `public` ficam expostas pela API REST (Data API) aos papéis `anon` e `authenticated`.
+- Sem RLS, quem tiver a chave anônima do projeto lê e grava nessas tabelas sem passar pelo app. A migração de junho já diz isso: "Direct REST API access via anon key is blocked" com RLS ligado (`packages/database/prisma/migrations/20260612000001_enable_rls_unrestricted_tables/migration.sql:1-3`).
+- **[inferência]** O risco real depende de duas coisas que não verifiquei: se a Data API está ligada (Project Settings → Data API) e se a chave anônima já circulou em algum lugar. O app não a usa: a busca por `supabase`, `/rest/v1` e `anon` no código só acha o Storage com a chave de serviço (`apps/web/src/lib/storage.ts:3-9`). Mesmo assim, a chave é a única barreira hoje.
+
+**Por que aconteceu.**
+- As migrações novas (de novembro) criaram tabelas sem a linha `ENABLE ROW LEVEL SECURITY`.
+- Já `CampaignApplication`, `NPCWeapon` e `NPCSpellSlot` são antigas. **[inferência]** As outras tabelas antigas devem ter recebido RLS pelo painel do Supabase, e essas três ficaram de fora: nenhuma migração liga RLS em `User`, `Campaign` etc., e mesmo assim elas estão com RLS ligado.
+
+## O que vou fazer
+1. Criar **uma migração Prisma** que liga o RLS nas 11 tabelas, **sem criar políticas**. Sem política, ninguém acessa pela API REST; o app continua acessando pelo Prisma.
+2. Levar só essa migração para a `main` numa branch própria, criada a partir da `main`, seguindo a regra de não levar `docs/ai` nem `.claude/skills` (ver tarefa 000).
+3. Registrar no `02-arquitetura.md` o padrão "toda tabela nova liga RLS na própria migração".
+
+**Fora do escopo:**
+- Criar políticas de RLS. O app não precisa delas.
+- Trocar a chave anônima.
+- Desligar a Data API.
+- Revisar `GRANT`s dos papéis `anon` e `authenticated`.
+- Adicionar uma checagem automática no CI.
+
+Essas medidas aparecem como próximos passos opcionais em "Por que".
+
+## Como vou fazer
+1. **Nova branch a partir da `main`:** `claude/rls-tabelas-<timestamp>`. Só com a sua aprovação deste plano, porque é uma branch diferente da branch de trabalho.
+2. **Novo arquivo** `packages/database/prisma/migrations/20261210120000_enable_rls_remaining_tables/migration.sql`, no mesmo formato da migração de junho (`20260612000001_enable_rls_unrestricted_tables/migration.sql`):
+   ```sql
+   -- Liga o RLS nas tabelas que ficaram sem (conferido no banco em 2026-12-10).
+   -- O app acessa pelo Prisma, com o papel dono das tabelas, que não é afetado;
+   -- a API REST do Supabase com a chave anônima passa a ser bloqueada.
+   ALTER TABLE "CampaignApplication" ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Digitando"           ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Dispositivo"         ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Fio"                 ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Leitura"             ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Mapa"                ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "Mensagem"            ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "NPCSpellSlot"        ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "NPCWeapon"           ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "SessaoAgendada"      ENABLE ROW LEVEL SECURITY;
+   ALTER TABLE "_prisma_migrations"  ENABLE ROW LEVEL SECURITY;
+   ```
+   - O comando pode rodar de novo sem erro: ligar o RLS numa tabela que já tem RLS não falha.
+   - O `schema.prisma` não muda, porque RLS não faz parte do schema do Prisma.
+3. **Commit e push** dessa branch. O deploy só acontece quando ela for juntada à `main`: o build de produção roda `prisma migrate deploy` (`packages/database/scripts/migrar-producao.js`). Abro um PR só se você pedir.
+4. **Na branch de trabalho:** atualizo `02-arquitetura.md` (R2 confirmado e regra nova na seção 7) e esta tarefa.
+
+**Padrões seguidos:** migrações versionadas em `packages/database/prisma/migrations/` com nome `AAAAMMDDhhmmss_descricao` (ver `02-arquitetura.md`, seção 7), e comentário explicando o porquê.
+
+## Por que
+- **Evidência de que o app não quebra.**
+  - Hoje 21 tabelas usadas o tempo todo pelo app (`User`, `Campaign`, `Session`, `RollLog`…) estão com RLS ligado em produção (resultado da consulta), e o app funciona.
+  - Isso mostra que o papel do Prisma não é barrado pelo RLS. A migração de junho, com o mesmo comando, também rodou em produção sem efeito colateral.
+- **Alternativas consideradas.**
+  - *Rodar o SQL direto no SQL Editor agora.* Resolve na hora, mas fica fora do histórico de migrações e pode ser esquecido num banco novo. **Dá para fazer as duas coisas:** você roda o mesmo SQL agora no SQL Editor (efeito imediato), e a migração entra depois, sem erro, porque o comando é idempotente. Recomendo.
+  - *Criar políticas por usuário.* Só faria sentido se o navegador acessasse o Supabase direto, o que não acontece.
+  - *Desligar a Data API.* Resolve tudo de uma vez, mas é decisão de configuração sua e pode afetar algo fora do repositório que eu não vejo.
+- **Riscos.**
+  - **[inferência]** Se o `DATABASE_URL` do bot ou do site usar um papel que **não** seja o dono das tabelas e não tenha `BYPASSRLS`, as 11 tabelas ficariam inacessíveis para ele. A evidência de junho torna isso improvável. Mesmo assim, o teste depois do deploy (abaixo) cobre o caso.
+  - Se o deploy falhar, `migrar-producao.js` para o build e a versão anterior continua no ar.
+- **Próximos passos opcionais, fora desta tarefa:**
+  - checagem no CI que falhe se uma migração criar tabela sem RLS;
+  - revisar o Security Advisor do Supabase (Advisors → Security).
+
+## Subtarefas
+- [ ] 1. Criar a branch `claude/rls-tabelas-<timestamp>` a partir da `main`
+- [ ] 2. Criar a migração `20261210120000_enable_rls_remaining_tables/migration.sql`
+- [ ] 3. Commit e push da branch (sem PR, a não ser que você peça)
+- [ ] 4. Atualizar `02-arquitetura.md` (R2 confirmado; regra "tabela nova liga RLS") na branch de trabalho
+- [ ] 5. Depois do deploy em produção: conferir o resultado com você
+
+## Critério de pronto
+1. **Antes do merge:** a branch nova tem só o arquivo da migração.
+   ```bash
+   git diff --stat origin/main
+   ```
+   deve mostrar exatamente 1 arquivo.
+2. **Depois do deploy em produção:**
+   - O log do build mostra `[migrar] prisma migrate deploy` aplicando `20261210120000_enable_rls_remaining_tables`.
+   - A mesma consulta no SQL Editor mostra `relrowsecurity = true` para as 11 tabelas.
+   - No site, funcionam normalmente:
+     - mandar uma mensagem direta (`Mensagem`, `Leitura`, `Digitando`);
+     - abrir a Mesa com um mapa (`Mapa`);
+     - agendar uma sessão (`SessaoAgendada`);
+     - ver a lista de dispositivos em Perfil › Segurança (`Dispositivo`);
+     - mandar uma inscrição (`CampaignApplication`).
+   - No Discord, um comando do bot que leia NPC funciona (`/npc`).
+
+## Progresso
+- 2026-12-10 20:10 — tarefa criada a partir do resultado da consulta de RLS enviado pela Karine (11 tabelas sem RLS). Aguardando aprovação.
+
+## Decisões e descobertas
+- Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
+- O app não usa a Data API do Supabase; só o Storage, com a chave de serviço (`apps/web/src/lib/storage.ts:3-9`).
