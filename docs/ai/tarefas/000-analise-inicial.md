@@ -1,0 +1,34 @@
+# 000 — Análise inicial
+
+Status: em-andamento
+Criado: 2026-12-10 · Atualizado: 2026-12-10
+
+## O que é
+Onboarding no SAGA (monorepo pnpm: `apps/web` Next.js 14, `apps/bot` Discord.js, `packages/database` Prisma; ver `README.md:79-103`). Entender e documentar o sistema sem alterar código.
+
+## O que vou fazer
+Produzir `docs/ai/analise/01-objetivo.md`, `02-arquitetura.md` e `03-dependencias.md` (seções 2.1 a 2.3 das regras do projeto), mais o levantamento de pendências pedido em 2026-12-10 (`00-pendencias.md`).
+Fora do escopo: qualquer alteração de código, instalação, build ou migração.
+
+## Como vou fazer
+Leitura somente de arquivos permitidos (sem `.env*`, `.npmrc`, `.git/`, logs etc.). Configuração mapeada pelo código (`process.env.X`), nunca pelos arquivos de ambiente.
+
+## Por que
+Base para qualquer mudança futura: os padrões de `02-arquitetura.md` viram a regra do código novo.
+
+## Subtarefas
+- [x] 0. Levantar o que falta fazer, verificado no código → `docs/ai/analise/00-pendencias.md`
+- [ ] 1. Objetivo do sistema → `docs/ai/analise/01-objetivo.md` (2.1)
+- [ ] 2. Arquitetura e padrões → `docs/ai/analise/02-arquitetura.md` (2.2)
+- [ ] 3. Dependências → `docs/ai/analise/03-dependencias.md` (2.3)
+
+## Critério de pronto
+Os três documentos existem, com evidência `caminho:linha` em todo fato e **[inferência]** marcada; o resumo foi entregue no chat.
+
+## Progresso
+- 2026-12-10 17:34 — tarefa criada.
+- 2026-12-10 17:34 — subtarefa 0 concluída: `docs/ai/analise/00-pendencias.md`. Descoberta: `docs/design-pendente.md` está desatualizado (o git log mostra quase tudo entregue em 08–09/11).
+
+## Decisões e descobertas
+- `.npmrc` e `.env.example` existem na raiz e **não foram lidos** (regra 1.1).
+- `apps/web/tsconfig.tsbuildinfo` está versionado. **[inferência]** É artefato de build e provavelmente deveria estar no `.gitignore`; a classificar na 2.2.
