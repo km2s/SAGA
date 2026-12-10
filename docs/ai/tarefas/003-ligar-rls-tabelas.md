@@ -112,6 +112,7 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
 - 2026-12-10 20:24 — subtarefa 2: criado `packages/database/prisma/migrations/20261210120000_enable_rls_remaining_tables/migration.sql` (11 `ALTER TABLE … ENABLE ROW LEVEL SECURITY`, sem políticas).
 - 2026-12-10 20:25 — subtarefa 3: commit `d1877e7` enviado para `origin/claude/rls-tabelas-1796927288`; `git diff --stat origin/main` mostra 1 arquivo. Sem PR. **[inferência]** O push dispara um Preview na Vercel, que deve falhar pelo `NEXTAUTH_SECRET` do Preview (R15), sem relação com a migração.
 - 2026-12-10 20:26 — subtarefa 4: `docs/ai/analise/02-arquitetura.md` atualizado (R2 confirmado no banco; regra de RLS na seção 7).
+- 2026-12-10 20:32 — a pedido da Karine ("Abrir PR do RLS"), aberto o PR https://github.com/km2s/SAGA/pull/3 (`claude/rls-tabelas-1796927288` → `main`, 1 arquivo). A subtarefa 5 fica para depois do merge e do deploy.
 
 ## Decisões e descobertas
 - Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
