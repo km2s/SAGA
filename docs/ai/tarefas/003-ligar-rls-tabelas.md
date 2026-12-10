@@ -1,6 +1,6 @@
 # 003 — Ligar o RLS nas 11 tabelas que estão sem
 
-Status: planejado
+Status: em-andamento
 Criado: 2026-12-10 · Atualizado: 2026-12-10
 
 ## O que é
@@ -82,10 +82,10 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
   - revisar o Security Advisor do Supabase (Advisors → Security).
 
 ## Subtarefas
-- [ ] 1. Criar a branch `claude/rls-tabelas-<timestamp>` a partir da `main`
-- [ ] 2. Criar a migração `20261210120000_enable_rls_remaining_tables/migration.sql`
-- [ ] 3. Commit e push da branch (sem PR, a não ser que você peça)
-- [ ] 4. Atualizar `02-arquitetura.md` (R2 confirmado; regra "tabela nova liga RLS") na branch de trabalho
+- [x] 1. Criar a branch `claude/rls-tabelas-<timestamp>` a partir da `main`
+- [x] 2. Criar a migração `20261210120000_enable_rls_remaining_tables/migration.sql`
+- [x] 3. Commit e push da branch (sem PR, a não ser que você peça)
+- [x] 4. Atualizar `02-arquitetura.md` (R2 confirmado; regra "tabela nova liga RLS") na branch de trabalho
 - [ ] 5. Depois do deploy em produção: conferir o resultado com você
 
 ## Critério de pronto
@@ -107,6 +107,11 @@ Essas medidas aparecem como próximos passos opcionais em "Por que".
 
 ## Progresso
 - 2026-12-10 20:10 — tarefa criada a partir do resultado da consulta de RLS enviado pela Karine (11 tabelas sem RLS). Aguardando aprovação.
+- 2026-12-10 20:20 — plano aprovado pela Karine ("Aprovar plano 003").
+- 2026-12-10 20:21 — subtarefa 1: branch `claude/rls-tabelas-1796927288` criada a partir de `origin/main` (`5b89569`), num worktree separado para não mexer na branch de trabalho.
+- 2026-12-10 20:24 — subtarefa 2: criado `packages/database/prisma/migrations/20261210120000_enable_rls_remaining_tables/migration.sql` (11 `ALTER TABLE … ENABLE ROW LEVEL SECURITY`, sem políticas).
+- 2026-12-10 20:25 — subtarefa 3: commit `d1877e7` enviado para `origin/claude/rls-tabelas-1796927288`; `git diff --stat origin/main` mostra 1 arquivo. Sem PR. **[inferência]** O push dispara um Preview na Vercel, que deve falhar pelo `NEXTAUTH_SECRET` do Preview (R15), sem relação com a migração.
+- 2026-12-10 20:26 — subtarefa 4: `docs/ai/analise/02-arquitetura.md` atualizado (R2 confirmado no banco; regra de RLS na seção 7).
 
 ## Decisões e descobertas
 - Nenhuma consulta foi feita por mim no banco: o resultado veio da Karine, colado no chat.
