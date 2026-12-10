@@ -30,7 +30,9 @@ Os três documentos existem, com evidência `caminho:linha` em todo fato e **[in
 - 2026-12-10 17:34 — subtarefa 0 concluída: `docs/ai/analise/00-pendencias.md`. Descoberta: `docs/design-pendente.md` está desatualizado (o git log mostra quase tudo entregue em 08–09/11).
 
 - 2026-12-10 18:40 — subtarefa 1 concluída: `docs/ai/analise/01-objetivo.md` (12 domínios, 7 fluxos, regras de negócio tiradas do schema e das rotas, 6 perguntas em aberto). Não há testes no repositório para servir de fonte de regras.
+- 2026-12-10 19:10 — análise pausada no 02 para investigar o deploy: os previews desta branch falham porque o ambiente Preview da Vercel não tem `NEXTAUTH_SECRET` com 32+ caracteres (`apps/web/src/lib/auth.ts:9-15`). Produção não afetada. Correção é no painel da Vercel, sem código.
 
 ## Decisões e descobertas
+- **Regra da Karine (2026-12-10):** `docs/ai/` e `.claude/skills/` **não vão para a `main`**; para a `main` só vai código. Esses arquivos ficam só na branch de trabalho `claude/intelligent-heisenberg-05ut9b`. Qualquer mudança de código sai numa branch própria, criada a partir da `main` e só com os commits de código.
 - `.npmrc` e `.env.example` existem na raiz e **não foram lidos** (regra 1.1).
 - `apps/web/tsconfig.tsbuildinfo` está versionado. **[inferência]** É artefato de build e provavelmente deveria estar no `.gitignore`; a classificar na 2.2.
